@@ -1,0 +1,546 @@
+﻿import { useEffect, useRef, useState } from "react";
+const API = "http://localhost:3001";
+const svg = { width:16, height:16, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round" };
+const IconSearch = () => <svg {...svg}><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>;
+const IconBell = () => <svg {...svg}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>;
+const IconShuffle = () => <svg {...svg}><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>;
+const IconPrev = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14l-9-7z"/></svg>;
+const IconNext = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l9 7-9 7z"/></svg>;
+const IconPlay = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 7.5 C8 6.5 9 6 9.8 6.5 L18 11.2 C18.9 11.7 18.9 12.3 18 12.8 L9.8 17.5 C9 18 8 17.5 8 16.5 Z"/></svg>;
+const IconPause = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="2"/><rect x="14" y="5" width="4" height="14" rx="2"/></svg>;
+const IconRepeat = () => <svg {...svg}><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>;
+const IconHeart = ({ filled }) => <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>;
+const IconList = () => <svg {...svg}><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>;
+const IconSliders = () => <svg {...svg}><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6" y2="15"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="14" y1="9" x2="14" y2="15"/><line x1="18" y1="9" x2="18" y2="15"/></svg>;
+const IconVolume = () => <svg {...svg}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>;
+const IconSettings = () => <svg {...svg}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>;
+const IconUser = () => <svg {...svg}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+const IconLock = () => <svg {...svg}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
+const IconInfo = () => <svg {...svg}><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>;
+const IconMonitor = () => <svg {...svg}><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/><path d="M12 7a5 5 0 0 1 0 10"/></svg>;
+const IconMusic = () => <svg {...svg}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>;
+
+const I18N = {
+  ru: { lyricsNotFound: "Текст не найден", updatesTitle: "Обновления Vexa", releaseTitle: "Первый релиз Vexa", releaseShort: "Плеер, «Моя волна», поиск, избранное, настройки, 9 иконок, 10 языков, размытие и анимации, обновления и уведомления.", releaseItems: ["Локальный плеер и сервер","«Моя волна» без ограничений","Поиск с фильтрами","Избранное и плейлисты","Настройки с разделами","Темы: тёмная, светлая, системная","Шрифт и масштаб","Производительность: все эффекты / сбалансированно / минимум","9 иконок приложения","Размытие фона при открытии окон","Плавные анимации окон и иконок","Отключение анимаций в режиме «Минимум»","10 языков интерфейса с мгновенным применением","Окно обновлений и уведомления","Кастомные чёрно-белые выпадающие списки","Белая заливка громкости и прогресс-бар","Повтор, shuffle, загрузка трека"], back: "← Назад",  search: "Поиск", settings: "Настройки", notifications: "Уведомления", updates: "Обновления Vexa", myWave: "Мой поток", myWaveSub: "Настроен под вас", newReleases: "Новые релизы", topArtists: "Топ исполнителей", topArtistsSub: "Кого наши слушатели слушали больше всего за 30 дней", nothingPlaying: "Ничего не играет", appearance: "Внешний вид", menu: "Меню", hotkeys: "Горячие клавиши", playback: "Воспроизведение", lyrics: "Текст песен", library: "Библиотека", memory: "Память", account: "Аккаунт", privacy: "Конфиденциальность", system: "Система", about: "О программе", theme: "Тема", language: "Язык", font: "Шрифт текста", scale: "Масштаб", performance: "Производительность", appIcon: "Иконка приложения", dark: "Тёмная", light: "Светлая", systemTheme: "Системная", allEffects: "Все эффекты", balanced: "Сбалансированно", minimal: "Минимум", classic: "Классика", inverse: "Инверсная", graphite: "Графит", winter: "Зимняя", newyear: "Новогодняя", autumn: "Осенняя", spring: "Весенняя", summer: "Летняя", halloween: "Хэллоуин", close: "Закрыть", back: "← Назад" },
+  en: { lyricsNotFound: "Lyrics not found", updatesTitle: "Vexa Updates", releaseTitle: "Vexa First Release", releaseShort: "Player, My Wave, search, favorites, settings, 9 icons, 10 languages, blur and animations, updates and notifications.", releaseItems: ["Local player and server","My Wave without limits","Search with filters","Favorites and playlists","Settings with sections","Themes: dark, light, system","Font and scale","Performance: all effects / balanced / minimal","9 app icons","Background blur on open windows","Smooth window and icon animations","Animations off in Minimal mode","10 interface languages applied instantly","Updates window and notifications","Custom black-and-white dropdowns","White volume fill and progress bar","Repeat, shuffle, track loading"], back: "← Back",  search: "Search", settings: "Settings", notifications: "Notifications", updates: "Vexa Updates", myWave: "My Wave", myWaveSub: "Tuned for you", newReleases: "New Releases", topArtists: "Top Artists", topArtistsSub: "Most listened to in 30 days", nothingPlaying: "Nothing playing", appearance: "Appearance", menu: "Menu", hotkeys: "Hotkeys", playback: "Playback", lyrics: "Lyrics", library: "Library", memory: "Memory", account: "Account", privacy: "Privacy", system: "System", about: "About", theme: "Theme", language: "Language", font: "Font", scale: "Scale", performance: "Performance", appIcon: "App Icon", dark: "Dark", light: "Light", systemTheme: "System", allEffects: "All effects", balanced: "Balanced", minimal: "Minimal", classic: "Classic", inverse: "Inverse", graphite: "Graphite", winter: "Winter", newyear: "New Year", autumn: "Autumn", spring: "Spring", summer: "Summer", halloween: "Halloween", close: "Close", back: "← Back" },
+  es: { lyricsNotFound: "Letra no encontrada", search: "Buscar", settings: "Ajustes", notifications: "Notificaciones", updates: "Actualizaciones de Vexa", myWave: "Mi Onda", myWaveSub: "Ajustada para ti", newReleases: "Nuevos lanzamientos", topArtists: "Top artistas", topArtistsSub: "Más escuchados en 30 días", nothingPlaying: "Nada sonando", appearance: "Apariencia", menu: "Menú", hotkeys: "Atajos", playback: "Reproducción", lyrics: "Letras", library: "Biblioteca", memory: "Memoria", account: "Cuenta", privacy: "Privacidad", system: "Sistema", about: "Acerca de", theme: "Tema", language: "Idioma", font: "Fuente", scale: "Escala", performance: "Rendimiento", appIcon: "Icono de la app", dark: "Oscuro", light: "Claro", systemTheme: "Sistema", allEffects: "Todos los efectos", balanced: "Equilibrado", minimal: "Mínimo", classic: "Clásica", inverse: "Inversa", graphite: "Grafito", winter: "Invierno", newyear: "Año Nuevo", autumn: "Otoño", spring: "Primavera", summer: "Verano", halloween: "Halloween", close: "Cerrar", back: "← Atrás" },
+  de: { lyricsNotFound: "Liedtext nicht gefunden", search: "Suchen", settings: "Einstellungen", notifications: "Benachrichtigungen", updates: "Vexa-Updates", myWave: "Meine Welle", myWaveSub: "Für dich abgestimmt", newReleases: "Neue Releases", topArtists: "Top-Künstler", topArtistsSub: "Meistgehört in 30 Tagen", nothingPlaying: "Nichts läuft", appearance: "Aussehen", menu: "Menü", hotkeys: "Tastenkürzel", playback: "Wiedergabe", lyrics: "Liedtexte", library: "Bibliothek", memory: "Speicher", account: "Konto", privacy: "Datenschutz", system: "System", about: "Über", theme: "Design", language: "Sprache", font: "Schrift", scale: "Skalierung", performance: "Leistung", appIcon: "App-Symbol", dark: "Dunkel", light: "Hell", systemTheme: "System", allEffects: "Alle Effekte", balanced: "Ausgewogen", minimal: "Minimal", classic: "Klassisch", inverse: "Invertiert", graphite: "Graphit", winter: "Winter", newyear: "Neujahr", autumn: "Herbst", spring: "Frühling", summer: "Sommer", halloween: "Halloween", close: "Schließen", back: "← Zurück" },
+  fr: { lyricsNotFound: "Paroles introuvables", search: "Rechercher", settings: "Paramètres", notifications: "Notifications", updates: "Mises à jour Vexa", myWave: "Ma Vague", myWaveSub: "Adaptée pour vous", newReleases: "Nouveautés", topArtists: "Top artistes", topArtistsSub: "Les plus écoutés en 30 jours", nothingPlaying: "Rien en lecture", appearance: "Apparence", menu: "Menu", hotkeys: "Raccourcis", playback: "Lecture", lyrics: "Paroles", library: "Bibliothèque", memory: "Mémoire", account: "Compte", privacy: "Confidentialité", system: "Système", about: "À propos", theme: "Thème", language: "Langue", font: "Police", scale: "Échelle", performance: "Performances", appIcon: "Icône de l'app", dark: "Sombre", light: "Clair", systemTheme: "Système", allEffects: "Tous les effets", balanced: "Équilibré", minimal: "Minimal", classic: "Classique", inverse: "Inversé", graphite: "Graphite", winter: "Hiver", newyear: "Nouvel An", autumn: "Automne", spring: "Printemps", summer: "Été", halloween: "Halloween", close: "Fermer", back: "← Retour" },
+  it: { lyricsNotFound: "Testo non trovato", search: "Cerca", settings: "Impostazioni", notifications: "Notifiche", updates: "Aggiornamenti Vexa", myWave: "La Mia Onda", myWaveSub: "Su misura per te", newReleases: "Nuove uscite", topArtists: "Top artisti", topArtistsSub: "Più ascoltati in 30 giorni", nothingPlaying: "Niente in riproduzione", appearance: "Aspetto", menu: "Menu", hotkeys: "Scorciatoie", playback: "Riproduzione", lyrics: "Testi", library: "Libreria", memory: "Memoria", account: "Account", privacy: "Privacy", system: "Sistema", about: "Info", theme: "Tema", language: "Lingua", font: "Carattere", scale: "Scala", performance: "Prestazioni", appIcon: "Icona app", dark: "Scuro", light: "Chiaro", systemTheme: "Sistema", allEffects: "Tutti gli effetti", balanced: "Bilanciato", minimal: "Minimo", classic: "Classica", inverse: "Inversa", graphite: "Grafite", winter: "Inverno", newyear: "Capodanno", autumn: "Autunno", spring: "Primavera", summer: "Estate", halloween: "Halloween", close: "Chiudi", back: "← Indietro" },
+  pt: { lyricsNotFound: "Letra não encontrada", search: "Pesquisar", settings: "Configurações", notifications: "Notificações", updates: "Atualizações do Vexa", myWave: "Minha Onda", myWaveSub: "Ajustada para você", newReleases: "Novos lançamentos", topArtists: "Top artistas", topArtistsSub: "Mais ouvidos em 30 dias", nothingPlaying: "Nada tocando", appearance: "Aparência", menu: "Menu", hotkeys: "Atalhos", playback: "Reprodução", lyrics: "Letras", library: "Biblioteca", memory: "Memória", account: "Conta", privacy: "Privacidade", system: "Sistema", about: "Sobre", theme: "Tema", language: "Idioma", font: "Fonte", scale: "Escala", performance: "Desempenho", appIcon: "Ícone do app", dark: "Escuro", light: "Claro", systemTheme: "Sistema", allEffects: "Todos os efeitos", balanced: "Equilibrado", minimal: "Mínimo", classic: "Clássica", inverse: "Inversa", graphite: "Grafite", winter: "Inverno", newyear: "Ano Novo", autumn: "Outono", spring: "Primavera", summer: "Verão", halloween: "Halloween", close: "Fechar", back: "← Voltar" },
+  zh: { lyricsNotFound: "未找到歌词", search: "搜索", settings: "设置", notifications: "通知", updates: "Vexa 更新", myWave: "我的电波", myWaveSub: "为你定制", newReleases: "新发布", topArtists: "热门艺人", topArtistsSub: "30天内收听最多", nothingPlaying: "没有正在播放", appearance: "外观", menu: "菜单", hotkeys: "快捷键", playback: "播放", lyrics: "歌词", library: "媒体库", memory: "内存", account: "账户", privacy: "隐私", system: "系统", about: "关于", theme: "主题", language: "语言", font: "字体", scale: "缩放", performance: "性能", appIcon: "应用图标", dark: "深色", light: "浅色", systemTheme: "系统", allEffects: "所有效果", balanced: "平衡", minimal: "最小", classic: "经典", inverse: "反色", graphite: "石墨", winter: "冬季", newyear: "新年", autumn: "秋季", spring: "春季", summer: "夏季", halloween: "万圣节", close: "关闭", back: "← 返回" },
+  ja: { lyricsNotFound: "歌詞が見つかりません", search: "検索", settings: "設定", notifications: "通知", updates: "Vexa の更新", myWave: "マイウェーブ", myWaveSub: "あなたに合わせて", newReleases: "新着リリース", topArtists: "トップアーティスト", topArtistsSub: "30日間で最も聴かれた", nothingPlaying: "再生中はありません", appearance: "外観", menu: "メニュー", hotkeys: "ホットキー", playback: "再生", lyrics: "歌詞", library: "ライブラリ", memory: "メモリ", account: "アカウント", privacy: "プライバシー", system: "システム", about: "情報", theme: "テーマ", language: "言語", font: "フォント", scale: "スケール", performance: "パフォーマンス", appIcon: "アプリアイコン", dark: "ダーク", light: "ライト", systemTheme: "システム", allEffects: "すべての効果", balanced: "バランス", minimal: "最小", classic: "クラシック", inverse: "反転", graphite: "グラファイト", winter: "冬", newyear: "新年", autumn: "秋", spring: "春", summer: "夏", halloween: "ハロウィン", close: "閉じる", back: "← 戻る" },
+  ar: { lyricsNotFound: "لم يتم العثور على الكلمات", search: "بحث", settings: "الإعدادات", notifications: "الإشعارات", updates: "تحديثات Vexa", myWave: "موجتي", myWaveSub: "مخصصة لك", newReleases: "إصدارات جديدة", topArtists: "أفضل الفنانين", topArtistsSub: "الأكثر استماعًا في 30 يومًا", nothingPlaying: "لا شيء قيد التشغيل", appearance: "المظهر", menu: "القائمة", hotkeys: "الاختصارات", playback: "التشغيل", lyrics: "الكلمات", library: "المكتبة", memory: "الذاكرة", account: "الحساب", privacy: "الخصوصية", system: "النظام", about: "حول", theme: "السمة", language: "اللغة", font: "الخط", scale: "المقياس", performance: "الأداء", appIcon: "أيقونة التطبيق", dark: "داكن", light: "فاتح", systemTheme: "النظام", allEffects: "كل التأثيرات", balanced: "متوازن", minimal: "الحد الأدنى", classic: "كلاسيكي", inverse: "معكوس", graphite: "جرافيت", winter: "الشتاء", newyear: "رأس السنة", autumn: "الخريف", spring: "الربيع", summer: "الصيف", halloween: "هالوين", close: "إغلاق", back: "← رجوع" }
+};
+const t = (lang, key) => (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
+
+const VEXA_V_PATH = "M140 122 Q160 108 186 108 L206 108 Q228 108 236 128 L256 290 L276 128 Q284 108 306 108 L326 108 Q352 108 372 122 L350 388 Q346 408 326 408 L296 408 Q280 408 274 392 Q256 356 238 392 Q232 408 216 408 L186 408 Q166 408 162 388 Z";
+const VEXA_SNOW = Array.from({ length: 40 }).map((_, i) => { const x = (i * 73) % 470 + 20; const y = (i * 109) % 470 + 20; const r = (i % 3) + 2; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="${0.55 + (i % 4) * 0.1}"/>`; }).join("");
+const VEXA_ICONS = [
+  { id: "classic", titleKey: "classic", bg: "#060607", v: "#ffffff", extra: "" },
+  { id: "inverse", titleKey: "inverse", bg: "#f5f5f5", v: "#0b0b0c", extra: "" },
+  { id: "graphite", titleKey: "graphite", bg: "#3a3a40", v: "#0b0b0c", extra: "" },
+  { id: "winter", titleKey: "winter", bg: "#060607", v: "#ffffff", extra: `<g>${VEXA_SNOW}</g><path d="M40 440 Q120 410 200 440 Q280 470 360 440 Q420 420 472 440 L472 512 L40 512 Z" fill="#ffffff"/><path d="M90 450 Q170 430 250 450 Q330 470 410 450" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.8"/>` },
+  { id: "newyear", titleKey: "newyear", bg: "#0b0b0c", v: "#ffffff", extra: `<path d="M90 30 Q256 120 422 30" fill="none" stroke="#ffe066" stroke-width="6" stroke-dasharray="16 10"/><circle cx="120" cy="52" r="8" fill="#ff4d4d"/><circle cx="190" cy="80" r="8" fill="#4dff88"/><circle cx="256" cy="95" r="8" fill="#4da6ff"/><circle cx="322" cy="80" r="8" fill="#ffe066"/><circle cx="392" cy="52" r="8" fill="#ff4d4d"/><path d="M40 440 Q120 410 200 440 Q280 470 360 440 Q420 420 472 440 L472 512 L40 512 Z" fill="#ffffff"/><path d="M90 452 Q170 432 250 452 Q330 472 410 452" fill="none" stroke="#ffe066" stroke-width="6" opacity="0.9"/><path d="M190 110 L256 30 L322 110 Z" fill="#e53935"/><rect x="184" y="104" width="144" height="22" rx="10" fill="#ffffff"/><circle cx="256" cy="22" r="14" fill="#ffffff"/>` },
+  { id: "autumn", titleKey: "autumn", bg: "#2a1f12", v: "#f2e6d0", extra: `<path d="M80 420 Q135 355 200 420 Q150 470 80 420 Z" fill="#ffb300"/><path d="M345 80 Q415 45 455 115 Q390 145 345 80 Z" fill="#e67e22"/><path d="M385 380 Q440 345 470 405 Q420 430 385 380 Z" fill="#c0392b"/><path d="M400 210 Q440 185 460 225 Q420 245 400 210 Z" fill="#f1c40f"/><path d="M110 140 Q145 115 170 150 Q135 170 110 140 Z" fill="#d35400"/>` },
+  { id: "spring", titleKey: "spring", bg: "#f7f2f7", v: "#0b0b0c", extra: `<path d="M20 200 Q70 160 110 190" fill="none" stroke="#2ecc71" stroke-width="5"/><circle cx="50" cy="180" r="9" fill="#ffb3d9" stroke="#0b0b0c" stroke-width="3"/><circle cx="85" cy="170" r="7" fill="#ffb3d9" stroke="#0b0b0c" stroke-width="3"/><path d="M492 160 Q440 130 400 160" fill="none" stroke="#2ecc71" stroke-width="5"/><circle cx="455" cy="140" r="8" fill="#c8a2ff" stroke="#0b0b0c" stroke-width="3"/><circle cx="425" cy="145" r="6" fill="#ffb3d9" stroke="#0b0b0c" stroke-width="3"/><circle cx="105" cy="105" r="18" fill="#ffb3d9" stroke="#0b0b0c" stroke-width="4"/><circle cx="105" cy="105" r="7" fill="#ffe066"/><circle cx="415" cy="125" r="14" fill="#c8a2ff" stroke="#0b0b0c" stroke-width="4"/><circle cx="415" cy="125" r="5" fill="#ffe066"/><circle cx="130" cy="60" r="6" fill="#ffffff" stroke="#0b0b0c" stroke-width="2"/><circle cx="360" cy="70" r="6" fill="#ffffff" stroke="#0b0b0c" stroke-width="2"/><circle cx="80" cy="140" r="5" fill="#ffe066" stroke="#0b0b0c" stroke-width="2"/><g transform="translate(256, 60)"><ellipse cx="-12" cy="0" rx="12" ry="8" fill="#c8a2ff" stroke="#0b0b0c" stroke-width="2"/><ellipse cx="12" cy="0" rx="12" ry="8" fill="#c8a2ff" stroke="#0b0b0c" stroke-width="2"/><line x1="0" y1="-6" x2="0" y2="8" stroke="#0b0b0c" stroke-width="2"/></g><path d="M60 440 Q100 390 150 440" fill="none" stroke="#2ecc71" stroke-width="8"/><path d="M320 430 Q370 380 420 430" fill="none" stroke="#2ecc71" stroke-width="8"/><path d="M200 460 Q250 420 300 460" fill="none" stroke="#2ecc71" stroke-width="6"/>` },
+  { id: "summer", titleKey: "summer", bg: "#121417", v: "#ffffff", extra: `<circle cx="400" cy="100" r="28" fill="#ffd54f"/><line x1="400" y1="48" x2="400" y2="62" stroke="#ffd54f" stroke-width="7"/><line x1="400" y1="138" x2="400" y2="152" stroke="#ffd54f" stroke-width="7"/><line x1="348" y1="100" x2="362" y2="100" stroke="#ffd54f" stroke-width="7"/><line x1="438" y1="100" x2="452" y2="100" stroke="#ffd54f" stroke-width="7"/><path d="M40 430 Q120 400 200 430 Q280 460 360 430 Q420 410 472 430 L472 512 L40 512 Z" fill="#ffd54f" opacity="0.85"/>` },
+  { id: "halloween", titleKey: "halloween", bg: "#0b0b0c", v: "#ffffff", extra: `<path d="M20 20 Q80 60 120 20 M20 20 Q60 80 20 120 M20 20 L100 100 M20 20 Q40 70 90 90" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.35"/><path d="M380 60 Q410 40 430 60 Q410 55 400 70 Q390 55 370 70 Q380 55 380 60 Z" fill="#ffffff" opacity="0.8"/><rect x="60" y="340" width="18" height="80" rx="4" fill="#ffffff" opacity="0.9"/><path d="M69 330 Q60 310 69 296 Q78 310 69 330 Z" fill="#ffb300"/><rect x="430" y="320" width="18" height="100" rx="4" fill="#ffffff" opacity="0.9"/><path d="M439 310 Q430 290 439 276 Q448 290 439 310 Z" fill="#ffb300"/><g transform="translate(0, 16)"><path d="M170 118 Q256 44 342 118 Q350 172 256 190 Q162 172 170 118 Z" fill="#ff7a00"/><path d="M256 58 Q270 34 256 22" fill="none" stroke="#4caf50" stroke-width="8"/><path d="M205 128 L235 128 L220 150 Z" fill="#0b0b0c"/><path d="M277 128 L307 128 L292 150 Z" fill="#0b0b0c"/><path d="M222 164 Q256 182 290 164 Q256 198 222 164 Z" fill="#0b0b0c"/><path d="M248 146 L264 146 L256 160 Z" fill="#0b0b0c"/></g>` }
+];
+function VexaIconPreview({ id, size = 48 }) { const ic = VEXA_ICONS.find(x => x.id === id) || VEXA_ICONS[0]; return (<svg width={size} height={size} viewBox="0 0 512 512" style={{ borderRadius: 10, display: "block", margin: "0 auto 6px" }}><rect width="512" height="512" rx="112" fill={ic.bg}/><path d={VEXA_V_PATH} fill={ic.v}/><g dangerouslySetInnerHTML={{ __html: ic.extra }} /></svg>); }
+
+function VexaSelect({ value, onChange, options }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, []);
+  const current = options.find(o => o.value === value) || options[0];
+  return (
+    <div className="vselect" ref={ref}>
+      <button type="button" className="vselect-btn" onClick={() => setOpen(v => !v)}>
+        <span>{current.label}</span>
+        <span className="vselect-arrow" />
+      </button>
+      {open && (
+        <div className="vselect-menu">
+          {options.map(o => (
+            <div
+              key={o.value}
+              className={"vselect-item" + (o.value === value ? " active" : "")}
+              onClick={() => { onChange(o.value); setOpen(false); }}
+            >
+              {o.label}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+export default function App() {
+  const [tab, setTab] = useState("home");
+  const [q, setQ] = useState("");
+  const [wave, setWave] = useState([]);
+  const [searchRes, setSearchRes] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [current, setCurrent] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [repeat, setRepeat] = useState("off");
+  const [shuffle, setShuffle] = useState(false);
+  const [progress, setProgress] = useState(0); const [draggingProgress, setDraggingProgress] = useState(false); const progressBarRef = useRef(null);
+  const [duration, setDuration] = useState(0);
+  const [vol, setVol] = useState(80);
+  const [showSettings, setShowSettings] = useState(false); const [showNowPlaying, setShowNowPlaying] = useState(false); const [showLyrics, setShowLyrics] = useState(false);
+  const [showChangelog, setShowChangelog] = useState(false);
+  const [selectedVersion, setSelectedVersion] = useState(null);
+  const [settingsSection, setSettingsSection] = useState("appearance");
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([{ id: 1, textKey: "welcome", time: "now" }, { id: 2, textKey: "newTracks", time: "5m" }]);
+  const [settings, setSettings] = useState({ theme: "bw", font: "system", animations: true, showMenu: true, autoPlay: true, crossfade: false, altNames: true, otherSites: true, autoScan: true, analytics: false, scale: "100%", language: "ru", appIcon: "classic", performance: "all" });
+  const audioRef = useRef(null);
+  const lang = settings.language;
+
+  useEffect(() => { const s = JSON.parse(localStorage.getItem("vexa_settings") || "{}"); if (Object.keys(s).length) setSettings(prev => ({ ...prev, ...s })); }, []);
+  useEffect(() => { localStorage.setItem("vexa_settings", JSON.stringify(settings)); document.documentElement.dataset.theme = settings.theme; document.documentElement.dataset.font = settings.font; document.documentElement.dataset.scale = settings.scale; }, [settings]);
+  useEffect(() => { document.body.classList.toggle("modal-open", showSettings || showNotifications || showChangelog); }, [showSettings, showNotifications, showChangelog]);
+  useEffect(() => {
+    if (!draggingProgress) return;
+    let raf = null;
+    let lastX = null;
+    const apply = () => {
+      if (lastX === null || !progressBarRef.current || !audioRef.current || !duration) { raf = null; return; }
+      const rect = progressBarRef.current.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (lastX - rect.left) / rect.width));
+      audioRef.current.currentTime = x * duration;
+      setProgress(x * duration);
+      raf = null;
+    };
+    const move = (e) => {
+      lastX = e.clientX;
+      if (raf === null) raf = requestAnimationFrame(apply);
+    };
+    const up = () => setDraggingProgress(false);
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", up);
+    };
+  }, [draggingProgress, duration]);
+
+  
+
+  useEffect(() => { fetch(API + "/api/wave").then(r => r.json()).then(setWave).catch(() => {}); fetch(API + "/api/favorites").then(r => r.json()).then(setFavorites).catch(() => {}); }, []);
+
+  async function search() { if (!q.trim()) return; const r = await fetch(API + "/api/search?q=" + encodeURIComponent(q)); setSearchRes(await r.json()); setTab("search"); }
+  function playTrack(track, list = wave) { setLoading(true); setCurrent(track); setPlaying(true); setTimeout(() => audioRef.current?.play().catch(() => {}), 50); }
+  async function toggleFavorite(track) { await fetch(API + "/api/favorites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(track) }); const r = await fetch(API + "/api/favorites"); setFavorites(await r.json()); }
+  function nextTrack() { if (!current) return; const list = wave.length ? wave : searchRes; const idx = list.findIndex(t => t.id === current.id); if (shuffle) playTrack(list[Math.floor(Math.random() * list.length)], list); else playTrack(list[(idx + 1) % list.length], list); }
+  function prevTrack() { if (!current) return; const list = wave.length ? wave : searchRes; const idx = list.findIndex(t => t.id === current.id); playTrack(list[(idx - 1 + list.length) % list.length], list); }
+  function handleEnded() { if (repeat === "one") { audioRef.current.currentTime = 0; audioRef.current.play(); } else if (repeat === "all" || current) nextTrack(); else setPlaying(false); }
+  function togglePlay() { if (!current) return; if (audioRef.current.paused) { audioRef.current.play(); setPlaying(true); } else { audioRef.current.pause(); setPlaying(false); } }
+  function fmt(sec) { if (!sec || !isFinite(sec)) return "0:00"; const m = Math.floor(sec / 60); const s = Math.floor(sec % 60); return `${m}:${s.toString().padStart(2, "0")}`; }
+  function toggle(key) { setSettings(s => ({ ...s, [key]: !s[key] })); }
+
+  const sections = [
+    { id: "appearance", titleKey: "appearance", icon: <IconMonitor /> },
+    { id: "menu", titleKey: "menu", icon: <IconList /> },
+    { id: "hotkeys", titleKey: "hotkeys", icon: <IconSliders /> },
+    { id: "playback", titleKey: "playback", icon: <IconVolume /> },
+    { id: "lyrics", titleKey: "lyrics", icon: <IconMusic /> },
+    { id: "library", titleKey: "library", icon: <IconList /> },
+    { id: "memory", titleKey: "memory", icon: <IconSettings /> },
+    { id: "account", titleKey: "account", icon: <IconUser /> },
+    { id: "privacy", titleKey: "privacy", icon: <IconLock /> },
+    { id: "system", titleKey: "system", icon: <IconMonitor /> },
+    { id: "about", titleKey: "about", icon: <IconInfo /> },
+  ];
+
+  return (
+    <div className={"app theme-" + settings.theme + " font-" + settings.font + " scale-" + String(settings.scale).replace("%", "") + ((showSettings || showNotifications || showChangelog) ? " blurred" : "") + (settings.performance === "minimal" ? " perf-minimal" : "")}>
+      <header className="topbar">
+        <div className="brand"><div className="logo-v">V</div><span className="ver" onClick={() => setShowChangelog(true)} style={{ cursor: "pointer" }}>v1.0</span></div>
+        <nav className="nav-icons">
+          <button className={tab === "home" ? "active" : ""} onClick={() => setTab("home")}>⌂</button>
+          <button className={tab === "search" ? "active" : ""} onClick={() => setTab("search")}><IconSearch /></button>
+          <button className={tab === "favorites" ? "active" : ""} onClick={() => setTab("favorites")}><IconHeart /></button>
+          <button onClick={() => setShowSettings(true)}><IconSettings /></button>
+        </nav>
+        <div className="search-box"><IconSearch /><input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === "Enter" && search()} placeholder={t(lang, "search")} /></div>
+        <div className="top-right"><button onClick={() => setShowNotifications(v => !v)}><IconBell /></button></div>
+      </header>
+
+      <main className="content">
+        {tab === "home" && (<>
+          <section className="hero">
+            <div className="hero-glow" />
+            <h1>{t(lang, "myWave")}</h1>
+            <p>{t(lang, "myWaveSub")}</p>
+            <div className="hero-cards">{wave.slice(0, 5).map((tr, i) => (<div key={tr.id} className={"hero-card card-" + i} onClick={() => playTrack(tr)}>{tr.cover ? <img src={tr.cover} alt="" /> : <div className="cover-placeholder">{tr.title?.[0] || "♪"}</div>}</div>))}</div>
+            <div className="hero-controls">
+              <button className="play-big" onClick={togglePlay}>{loading ? <div className="spinner" /> : playing ? <IconPause /> : <IconPlay />}</button>
+              <button className="refresh-big" onClick={() => fetch(API + "/api/wave").then(r => r.json()).then(setWave)}>⟳</button>
+            </div>
+          </section>
+          <section className="releases"><h2>{t(lang, "newReleases")}</h2><div className="release-row">{wave.map((tr, i) => (<div className="release-card" key={tr.id + i} onClick={() => playTrack(tr)}><div className="release-cover">{tr.cover ? <img src={tr.cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 16 }} /> : (tr.title?.[0] || "♪")}</div><div className="release-title">{tr.title}</div><div className="release-artist">{tr.artist}</div></div>))}</div></section>
+          <section className="artists"><h2>{t(lang, "topArtists")}</h2><p className="muted">{t(lang, "topArtistsSub")}</p></section>
+        </>)}
+        {tab === "search" && (<section className="list-page"><h2>{t(lang, "search")}</h2><ul className="track-list">{searchRes.map(tr => (<li key={tr.id} className="track-row"><div className="track-info"><div className="track-title">{tr.title}</div><div className="track-artist">{tr.artist}</div></div><button onClick={() => playTrack(tr, searchRes)}><IconPlay /></button><button onClick={() => toggleFavorite(tr)}><IconHeart /></button></li>))}</ul></section>)}
+        {tab === "favorites" && (<section className="list-page"><h2>{t(lang, "favorites") || "Избранное"}</h2><ul className="track-list">{favorites.map(tr => (<li key={tr.id} className="track-row"><div className="track-info"><div className="track-title">{tr.title}</div><div className="track-artist">{tr.artist}</div></div><button onClick={() => playTrack(tr, favorites)}><IconPlay /></button></li>))}</ul></section>)}
+      </main>
+
+      <footer className="player">
+        <div className="player-left" style={{ cursor: "pointer" }} onClick={() => setShowNowPlaying(true)}>
+          <div className="mini-cover">{current?.title?.[0] || "♪"}</div>
+          <div className="mini-info">
+            <div className="mini-title">{current?.title || t(lang, "nothingPlaying")}</div>
+            <div className="mini-artist">{current?.artist || "Vexa"}</div>
+          </div>
+          <button className="icon-btn"><IconHeart /></button>
+        </div>
+
+        <div className="player-center">
+          <div className="player-buttons">
+            <button onClick={() => setShuffle(s => !s)} className={shuffle ? "on" : ""} title="Shuffle"><IconShuffle /></button>
+            <button onClick={prevTrack} title="Prev"><IconPrev /></button>
+            <button className="play-main" onClick={togglePlay} title="Play/Pause">
+              {loading ? <div className="spinner" /> : playing ? <IconPause /> : <IconPlay />}
+            </button>
+            <button onClick={nextTrack} title="Next"><IconNext /></button>
+            <button onClick={() => setRepeat(r => r === "off" ? "all" : r === "all" ? "one" : "off")} className={repeat !== "off" ? "on" : ""} title={"Repeat: " + repeat}>
+              <IconRepeat />
+            </button>
+          </div>
+          <div className="progress-row">
+            <span>{fmt(progress)}</span>
+            <div
+              className="progress-bar"
+              ref={progressBarRef}
+              onMouseDown={(e) => {
+                if (!audioRef.current || !duration) return;
+                setDraggingProgress(true);
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                audioRef.current.currentTime = x * duration;
+                setProgress(x * duration);
+              }}
+            >
+              <div className="progress-fill" style={{ width: duration ? `${(progress / duration) * 100}%` : "0%" }} />
+              <div className="progress-thumb" style={{ left: duration ? `${(progress / duration) * 100}%` : "0%" }} />
+            </div>
+            <span>{fmt(duration)}</span>
+          </div>
+        </div>        <div className="player-right">
+          <button className="icon-btn"><IconList /></button>
+          <button className="icon-btn"><IconSliders /></button>
+          <button className="icon-btn"><IconVolume /></button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={vol}
+            onChange={e => {
+              setVol(Number(e.target.value));
+              e.target.style.setProperty("--val", e.target.value + "%");
+              if (audioRef.current) audioRef.current.volume = Number(e.target.value) / 100;
+            }}
+            className="volume"
+            style={{ "--val": vol + "%" }}
+          />
+        </div>
+      </footer>
+      {showNowPlaying && (
+        <NowPlaying
+          current={current} playing={playing} loading={loading} progress={progress} duration={duration}
+          vol={vol} setVol={setVol} shuffle={shuffle} setShuffle={setShuffle}
+          repeat={repeat} setRepeat={setRepeat} togglePlay={togglePlay} prevTrack={prevTrack} nextTrack={nextTrack}
+          audioRef={audioRef} setProgress={setProgress} fmt={fmt} lang={lang} t={t}
+          showLyrics={showLyrics} setShowLyrics={setShowLyrics}
+          favorites={favorites} toggleFavorite={toggleFavorite}
+          onClose={() => setShowNowPlaying(false)}
+        />
+      )}
+      {showSettings && (
+        <div className="modal-overlay" onClick={() => setShowSettings(false)}>
+          <div className="modal-settings" onClick={e => e.stopPropagation()}>
+            <div className="ms-side">
+              <div className="ms-title">{t(lang, "settings")}</div>
+              <input className="ms-search" placeholder={t(lang, "search")} />
+              <div className="ms-group">Интерфейс</div>
+              {sections.map(s => (
+                <div key={s.id} className={"ms-item " + (settingsSection === s.id ? "active" : "")} onClick={() => setSettingsSection(s.id)}>
+                  <span className="ms-icon">{s.icon}</span>
+                  <span>{t(lang, s.titleKey)}</span>
+                </div>
+
+            </div>
+        </div>
+        <div className="ms-main">
+              <button className="ms-close" onClick={() => setShowSettings(false)}>✕</button>
+              <h2>{t(lang, sections.find(s => s.id === settingsSection)?.titleKey)}</h2>
+              <div className="ms-card">
+                {settingsSection === "appearance" && (<>
+                  <div className="ms-section-title">{t(lang, "theme")}</div>
+                  <div className="theme-grid">
+                    {[{ id: "dark", key: "dark" }, { id: "light", key: "light" }, { id: "system", key: "systemTheme" }].map(th => (
+                      <div key={th.id} className={"theme-card " + (settings.theme === th.id ? "active" : "")} onClick={() => setSettings(s => ({ ...s, theme: th.id }))}>
+                        <div className={"theme-preview " + th.id} />
+                        <div className="theme-name">{t(lang, th.key)}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="ms-row"><div><div>{t(lang, "language")}</div><div className="ms-desc">{t(lang, "language")}</div></div>
+                    <VexaSelect value={settings.language} onChange={(v) => setSettings(s => ({ ...s, language: v }))} options={[{ value: "ru", label: "Русский" }, { value: "en", label: "English" }, { value: "es", label: "Español" }, { value: "de", label: "Deutsch" }, { value: "fr", label: "Français" }, { value: "it", label: "Italiano" }, { value: "pt", label: "Português" }, { value: "zh", label: "中文" }, { value: "ja", label: "日本語" }, { value: "ar", label: "العربية" }]} />
+                  </div>
+                  <div className="ms-row"><div><div>{t(lang, "font")}</div><div className="ms-desc">{t(lang, "font")}</div></div>
+                    <VexaSelect value={settings.font} onChange={(v) => setSettings(s => ({ ...s, font: v }))} options={[{ value: "system", label: "Системный" }, { value: "serif", label: "С засечками" }, { value: "mono", label: "Моноширинный" }]} />
+                  </div>
+                  <div className="ms-row"><div><div>{t(lang, "scale")}</div><div className="ms-desc">{t(lang, "scale")}</div></div>
+                    <VexaSelect value={settings.scale} onChange={(v) => setSettings(s => ({ ...s, scale: v }))} options={[{ value: "90%", label: "90%" }, { value: "100%", label: "100%" }, { value: "110%", label: "110%" }]} />
+                  </div>
+                  <div className="ms-row"><div><div>{t(lang, "performance")}</div><div className="ms-desc">{t(lang, "performance")}</div></div>
+                    <VexaSelect value={settings.performance || "all"} onChange={(v) => setSettings(s => ({ ...s, performance: v }))} options={[{ value: "all", label: t(lang, "allEffects") }, { value: "balanced", label: t(lang, "balanced") }, { value: "minimal", label: t(lang, "minimal") }]} />
+                  </div>
+                  <div className="ms-section-title">{t(lang, "appIcon")}</div>
+                  <div className="icon-grid">
+                    {VEXA_ICONS.map(ic => (
+                      <div key={ic.id} className={"icon-card " + (settings.appIcon === ic.id ? "active" : "")} onClick={() => setSettings(s => ({ ...s, appIcon: ic.id }))}>
+                        <VexaIconPreview id={ic.id} />
+                        <div className="icon-name">{t(lang, ic.titleKey)}</div>
+                      </div>
+
+                  </div>
+                </>)}
+                {settingsSection === "about" && (<>
+                  <div className="ms-row"><div><div>Vexa</div><div className="ms-desc">Vexa</div></div><span className="badge">v1.0</span></div>
+                </>)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {showChangelog && (
+        <div className="modal-overlay" onClick={() => { setShowChangelog(false); setSelectedVersion(null); }}>
+          <div className="modal-settings changelog-modal" onClick={e => e.stopPropagation()}>
+            <button className="ms-close" onClick={() => { setShowChangelog(false); setSelectedVersion(null); }}>✕</button>
+            {!selectedVersion ? (
+              <>
+                <h2>{t(lang, "updatesTitle")}</h2>
+                <div className="changelog-list">
+                  <div className="changelog-item" style={{ cursor: "pointer" }} onClick={() => setSelectedVersion("v1.0")}>
+                    <span className="badge">v1.0</span>
+                    <div><div>{t(lang, "releaseTitle")}</div><div className="ms-desc">{t(lang, "releaseShort")}</div></div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <button className="badge-btn" style={{ marginBottom: 12 }} onClick={() => setSelectedVersion(null)}>{t(lang, "back")}</button>
+                <h2>v1.0 — {t(lang, "releaseTitle")}</h2>
+                <p className="muted" style={{ marginBottom: 12 }}>{t(lang, "releaseShort")}</p>
+                <ul className="changelog-details">
+                  {(I18N[lang]?.releaseItems || I18N.ru.releaseItems).map((it, i) => (<li key={i}>{it}</li>))}
+                </ul>
+              </>
+
+          </div>
+        </div>
+
+      {showNotifications && (
+        <div className="notif-panel">
+          <div className="notif-header"><span>{t(lang, "notifications")}</span><button onClick={() => setShowNotifications(false)}>✕</button></div>
+          {notifications.map(n => (<div key={n.id} className="notif-item"><div>{n.text || (n.textKey === "welcome" ? "Добро пожаловать в Vexa!" : "Новые треки в «Моём потоке»")}</div><div className="notif-time">{n.time}</div></div>))}
+          <button className="notif-clear" onClick={() => setNotifications([])}>{t(lang, "close")}</button>
+        </div>
+
+    </div>
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function NowPlaying({ current, playing, loading, progress, duration, vol, setVol, shuffle, setShuffle, repeat, setRepeat, togglePlay, prevTrack, nextTrack, audioRef, setProgress, fmt, lang, t, showLyrics, setShowLyrics, favorites, toggleFavorite, onClose }) {
+  const [bg, setBg] = useState("#0b0b0c");
+  useEffect(() => {
+    if (!current?.cover) { setBg("#0b0b0c"); return; }
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        const w = 32, h = 32;
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i+1]; b += data[i+2]; n++; }
+        r = Math.floor(r / n); g = Math.floor(g / n); b = Math.floor(b / n);
+        setBg(`rgb(${r}, ${g}, ${b})`);
+      } catch { setBg("#0b0b0c"); }
+    };
+    img.onerror = () => setBg("#0b0b0c");
+    img.src = current.cover;
+  }, [current]);
+
+  if (!current) return null;
+
+  return (
+    <div className="np-screen" style={{ background: bg }} onClick={onClose}>
+      <div className="np-inner" onClick={e =>
+
+            </div>
+
+              {["cover", "star", "gradient"].map(m => (
+
+            </div>
+          </div>
+
+
+            </div>
+
+              {["cover", "star", "gradient"].map(m => (
+
+            </div>
+          </div>
+
+         e.stopPropagation()}>
+          <button className="np-close" onClick={onClose}>✕</button>
+          
+        </div>
+        <div className="np-layout">
+          <div className="np-left">
+            <div className="np-cover-big">
+              {current.cover ? <img src={current.cover} alt="" /> : <div className="np-cover-placeholder">{current.title?.[0] || "♪"}</div>}
+            </div>
+            <div className="np-title">{current.title}</div>
+            <div className="np-artist">{current.artist || "Vexa"}</div>
+            <div className="np-progress-row">
+              <span>{fmt(progress)}</span>
+              <div className="progress-bar" onClick={(e) => {
+                if (!audioRef.current || !duration) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                audioRef.current.currentTime = x * duration;
+                setProgress(x * duration);
+              }}>
+                <div className="progress-fill" style={{ width: duration ? `${(progress / duration) * 100}%` : "0%" }} />
+                <div className="progress-thumb" style={{ left: duration ? `${(progress / duration) * 100}%` : "0%" }} />
+              </div>
+              <span>{fmt(duration)}</span>
+              <div className="np-vol">
+                <IconVolume />
+                <input type="range" min="0" max="100" value={vol} onChange={e => { setVol(Number(e.target.value)); e.target.style.setProperty("--val", e.target.value + "%"); if (audioRef.current) audioRef.current.volume = Number(e.target.value) / 100; }} className="volume" style={{ "--val": vol + "%" }} />
+              </div>
+            </div>
+            <div className="np-buttons-row">
+              <button onClick={() => toggleFavorite(current)}><IconHeart filled={favorites.some(f => f.id === current.id)} /></button>
+              <button onClick={() => setShuffle(s => !s)} className={shuffle ? "on" : ""} title="Shuffle"><IconShuffle /></button>
+              <button onClick={prevTrack}><IconPrev /></button>
+              <button className="np-play-main" onClick={togglePlay}>{loading ? <div className="spinner" /> : playing ? <IconPause /> : <IconPlay />}</button>
+              <button onClick={nextTrack}><IconNext /></button>
+              <button onClick={() => setRepeat(r => r === "off" ? "all" : r === "all" ? "one" : "off")} className={"repeat-btn " + (repeat !== "off" ? "on" : "")}><IconRepeat />{repeat === "one" && <span className="rep-one">1</span>}{repeat !== "off" && <span className="rep-dot" />}</button>
+              <button onClick={() => setShowLyrics(v => !v)} style={{ fontWeight: 700 }}>Aa</button>
+            </div>
+          </div>
+          {showLyrics && (
+            <div className="np-right">
+              
+              <div className="np-lyrics-text">
+                {current?.lyrics ? (
+                  <p>{current.lyrics}</p>
+                ) : (
+                  <p>{t(lang, "lyricsNotFound")}</p>
+
+              </div>
+            </div>
+
+        </div>
+        <div className="np-bottom-note">«Мой поток» включён: очередь продолжает эту песню</div>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
